@@ -2,14 +2,14 @@
 
 > AI-powered test script generation for QA engineers — describe a scenario in plain English, get production-ready Playwright JS and Pytest scripts in seconds.
 
-This is the second part of the test script generator portfolio project to demonstrate the intersection of **QA automation engineering** and **applied AI** — combining large language models, retrieval-augmented generation, and a local-first architecture designed for real-world testing workflows.
+This is the second part of the test script generator portfolio project to demonstrate the intersection of **QA automation engineering** and **applied AI** — combining large language models, retrieval-augmented generation, and a local-first architecture designed for real-world testing workflows. In addition, user can run the script to test the generated code. The user can continue conversation with the AI to fix the error or improve the test.
 
 In this version, this framework shows how to use :
 1. Local model using Ollama `qwen2.5-coder:3b` paired with a local RAG setup FAISS + Ollama embeddings - allowing local run of this repository
 2. Cloud model using Claude `claude-sonnet-4-6` paired with cloud RAG setup Voyage AI `voyage-3-lite` - where Claude API Key is available, you can use it to run this repository. This cloud setup is the only available option for hosted environment (Streamlit Community Cloud). The API Key is entered in the UI and are not logged or persisted anywhere in the application.
 
 The app is hosted in this url: vf-app-genai-automationgenerator.streamlit.app
-A demo video is available in docs/HowToGenerateScriptUsingClaudeAPI.mp4
+A demo video is available in docs/HowToGenerateScriptUsingClaudeAPI.mp4 and docs/HowToFixErrorsUntilTestPass.mp4
 
 ---
 
