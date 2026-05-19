@@ -9,6 +9,7 @@ In this version, this framework shows how to use :
 2. Cloud model using Claude `claude-sonnet-4-6` paired with cloud RAG setup Voyage AI `voyage-3-lite` - where Claude API Key is available, you can use it to run this repository. This cloud setup is the only available option for hosted environment (Streamlit Community Cloud). The API Key is entered in the UI and are not logged or persisted anywhere in the application.
 
 The app is hosted in this url: vf-app-genai-automationgenerator.streamlit.app
+A demo video is available in docs/HowToGenerateScriptUsingClaudeAPI.mp4
 
 ---
 
