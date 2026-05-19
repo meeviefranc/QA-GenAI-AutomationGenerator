@@ -32,12 +32,12 @@ _node_modules_installed = False  # module-level flag; npm install at most once
 
 
 def _ensure_playwright_browsers() -> None:
-    """Download Playwright's Chromium binary if it hasn't been installed yet.
+    """Download Playwright's Chromium binary (and its OS dependencies) if needed.
 
-    On Streamlit Community Cloud, `pip install playwright` only installs the
-    Python bindings — the browser binary must be fetched separately via
-    `playwright install chromium`.  System-level shared libs are handled by
-    packages.txt (installed at build time by SCC's apt step).
+    `--with-deps` makes Playwright run the correct `apt-get install` for the
+    current Ubuntu version, so we don't have to maintain a hard-coded list of
+    shared library names in packages.txt (which breaks across Ubuntu versions
+    because e.g. libasound2 was renamed to libasound2t64 in Ubuntu 24.04).
 
     Runs at most once per container lifecycle; subsequent calls are no-ops.
     """
@@ -46,9 +46,9 @@ def _ensure_playwright_browsers() -> None:
         return
     try:
         subprocess.run(
-            [sys.executable, "-m", "playwright", "install", "chromium"],
+            [sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"],
             capture_output=True,
-            timeout=180,
+            timeout=300,
         )
     except Exception:
         pass  # Best-effort — actual errors will surface when the test runs
