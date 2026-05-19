@@ -10,7 +10,11 @@ In this version, this framework shows how to use :
 
 The app is hosted in this url: vf-app-genai-automationgenerator.streamlit.app
 A demo video is available in docs/HowToGenerateScriptUsingClaudeAPI.mp4 and docs/HowToFixErrorsUntilTestPass.mp4
+## Demo Video
 
+https://github.com/user-attachments/assets/5ecf006f-373f-4b08-83f1-1654bc4d6539
+
+https://github.com/user-attachments/assets/797444e8-165c-470d-af64-1232b75885a9
 ---
 
 ## What It Does
