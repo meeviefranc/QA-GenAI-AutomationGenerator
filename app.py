@@ -51,12 +51,12 @@ with st.sidebar:
 
     st.caption("""This app uses 1 local model (Ollama) and 1 cloud model (Claude). 
                
-               The local model runs without an API key but requires Ollama 
-               to be installed and running on your machine. It is not setup
-               to work in a hosted environment.
+    The local model runs without an API key but requires Ollama 
+    to be installed and running on your machine. It is not setup
+    to work in a hosted environment.
 
-               The cloud model requires an Anthropic API key but can be 
-               used in any environment.""")
+    The cloud model requires an Anthropic API key but can be 
+    used in any environment.""")
     
     st.divider()
     st.header("🔍 RAG Mode")

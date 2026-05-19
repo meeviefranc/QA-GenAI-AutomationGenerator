@@ -1,0 +1,35 @@
+# System packages installed by Streamlit Community Cloud via apt-get.
+# These are the shared libraries that Playwright's Chromium binary requires
+# on Ubuntu. They are NOT installed by `pip install playwright` — they must
+# come from the OS package manager.
+#
+# After SCC installs these, script_runner.py calls
+# `playwright install chromium` at runtime to download the browser binary
+# itself (which is NOT bundled in the pip package).
+#
+# nodejs + npm — required for the Playwright JS runner.
+# script_runner.py runs `npm install` at runtime to install @playwright/test
+# from the project's package.json.
+nodejs
+npm
+
+libgbm1
+libnss3
+libnspr4
+libatk1.0-0
+libatk-bridge2.0-0
+libcups2
+libdrm2
+libxkbcommon0
+libxcomposite1
+libxdamage1
+libxfixes3
+libxrandr2
+libasound2
+libpango-1.0-0
+libpangocairo-1.0-0
+libx11-6
+libxcb1
+libxext6
+libxi6
+fonts-liberation

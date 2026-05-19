@@ -8,6 +8,8 @@ In this version, this framework shows how to use :
 1. Local model using Ollama `qwen2.5-coder:3b` paired with a local RAG setup FAISS + Ollama embeddings - allowing local run of this repository
 2. Cloud model using Claude `claude-sonnet-4-6` paired with cloud RAG setup Voyage AI `voyage-3-lite` - where Claude API Key is available, you can use it to run this repository. This cloud setup is the only available option for hosted environment (Streamlit Community Cloud). The API Key is entered in the UI and are not logged or persisted anywhere in the application.
 
+The app is hosted in this url: vf-app-genai-automationgenerator.streamlit.app
+
 ---
 
 ## What It Does

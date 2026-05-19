@@ -2,6 +2,10 @@ streamlit>=1.35.0
 requests>=2.31.0
 python-dotenv>=1.0.0
 anthropic>=0.28.0
+# Test execution — required for the ▶ Run Script feature
+pytest>=7.4.0
+pytest-playwright>=0.4.0
+playwright>=1.40.0
 # LangChain — RAG pipeline and provider abstraction
 langchain>=1.0.0
 langchain-core>=1.4.0

@@ -12,6 +12,7 @@ run_script(script: str, script_type: str) -> dict
     or      {"error": str, "remediation": list[str]}.
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -19,8 +20,69 @@ import tempfile
 import time
 from pathlib import Path
 
+# True when running on Streamlit Community Cloud (no display, headless required).
+_IS_CLOUD = bool(os.environ.get("STREAMLIT_SHARING_MODE"))
+
 # ---------------------------------------------------------------------------
-# Playwright JS config — headed mode
+# Playwright browser auto-install
+# ---------------------------------------------------------------------------
+
+_browsers_installed = False  # module-level flag; install at most once per container
+_node_modules_installed = False  # module-level flag; npm install at most once
+
+
+def _ensure_playwright_browsers() -> None:
+    """Download Playwright's Chromium binary if it hasn't been installed yet.
+
+    On Streamlit Community Cloud, `pip install playwright` only installs the
+    Python bindings — the browser binary must be fetched separately via
+    `playwright install chromium`.  System-level shared libs are handled by
+    packages.txt (installed at build time by SCC's apt step).
+
+    Runs at most once per container lifecycle; subsequent calls are no-ops.
+    """
+    global _browsers_installed
+    if _browsers_installed:
+        return
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "playwright", "install", "chromium"],
+            capture_output=True,
+            timeout=180,
+        )
+    except Exception:
+        pass  # Best-effort — actual errors will surface when the test runs
+    _browsers_installed = True
+
+
+def _ensure_node_modules() -> None:
+    """Run `npm install` in the project root if node_modules is absent.
+
+    On SCC, Node.js is provided by packages.txt but npm packages are not
+    pre-installed.  The project's package.json declares @playwright/test
+    as a dev dependency, so a single `npm install` is all that is needed.
+
+    Runs at most once per container lifecycle; subsequent calls are no-ops.
+    """
+    global _node_modules_installed
+    if _node_modules_installed:
+        return
+    project_root = Path(__file__).parent.parent
+    if not (project_root / "node_modules").exists():
+        try:
+            subprocess.run(
+                ["npm", "install"],
+                capture_output=True,
+                timeout=180,
+                cwd=str(project_root),
+            )
+        except Exception:
+            pass  # Best-effort — errors will surface when the test runs
+    _node_modules_installed = True
+
+
+# ---------------------------------------------------------------------------
+# Playwright JS config — headless on SCC, headed locally
 # testDir is injected at runtime pointing at the temp dir. This avoids passing
 # the spec path as a CLI argument, which Playwright treats as a regex and
 # Windows backslashes cause "No tests found".
@@ -28,13 +90,14 @@ from pathlib import Path
 def _build_playwright_config(testdir: str) -> str:
     # Use forward slashes — Node accepts them on Windows and they are safe in JS strings.
     testdir_fwd = testdir.replace("\\", "/")
+    headless = "true" if _IS_CLOUD else "false"
     return (
         "const { defineConfig, devices } = require('@playwright/test');\n"
         "module.exports = defineConfig({\n"
         f"  testDir: '{testdir_fwd}',\n"
         "  timeout: 30000,\n"
         "  expect: { timeout: 15000 },\n"
-        "  use: { headless: false, viewport: { width: 1280, height: 720 }, actionTimeout: 15000, navigationTimeout: 20000 },\n"
+        f"  use: {{ headless: {headless}, viewport: {{ width: 1280, height: 720 }}, actionTimeout: 15000, navigationTimeout: 20000 }},\n"
         "  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],\n"
         "});\n"
     )
@@ -85,12 +148,14 @@ def _check_pytest_deps() -> dict:
                 "playwright install",
             ],
         }
+
+    # Packages are present — ensure the browser binary is downloaded.
+    # On SCC this runs `playwright install chromium` the first time.
+    _ensure_playwright_browsers()
     return {"ok": True}
 
 
 def _check_playwright_js_deps() -> dict:
-    missing: list[str] = []
-
     if not shutil.which("node"):
         return {
             "error": "Node.js is not installed or not on PATH.",
@@ -98,25 +163,34 @@ def _check_playwright_js_deps() -> dict:
         }
 
     if not shutil.which("npx"):
-        missing.append("npx not found (install Node.js LTS which includes npx)")
+        return {
+            "error": "npx not found — reinstall Node.js LTS from https://nodejs.org.",
+            "remediation": ["Install Node.js LTS from https://nodejs.org"],
+        }
 
-    # On Windows, use shell=True so the shell resolves node's PATH
+    # Node.js is present — ensure @playwright/test is installed via npm.
+    # On SCC this runs `npm install` from package.json the first time.
+    _ensure_node_modules()
+
+    # On Windows, use shell=True so the shell resolves node's PATH.
+    project_root = Path(__file__).parent.parent
     result = subprocess.run(
         ["node", "-e", "require('@playwright/test')"],
         capture_output=True,
         shell=True,
+        cwd=str(project_root),
     )
     if result.returncode != 0:
-        missing.append("@playwright/test is not installed")
-
-    if missing:
         return {
-            "error": "Missing dependencies for Playwright JS execution:\n• " + "\n• ".join(missing),
+            "error": "Missing dependencies for Playwright JS execution:\n• @playwright/test is not installed",
             "remediation": [
                 "npm install -D @playwright/test",
                 "npx playwright install",
             ],
         }
+
+    # Ensure browser binaries are present (shared cache with Python playwright).
+    _ensure_playwright_browsers()
     return {"ok": True}
 
 
@@ -359,7 +433,9 @@ def _run_pytest(script: str) -> dict:
         spec_path = Path(tmpdir) / "test_generated.py"
         spec_path.write_text(script, encoding="utf-8")
 
-        cmd = [sys.executable, "-m", "pytest", str(spec_path), "-v", "--tb=short", "--headed"]
+        # Use headless on SCC (no display server); headed locally for visibility.
+        headed_flag = [] if _IS_CLOUD else ["--headed"]
+        cmd = [sys.executable, "-m", "pytest", str(spec_path), "-v", "--tb=short"] + headed_flag
         start_ms = int(time.time() * 1000)
         try:
             proc = subprocess.run(
