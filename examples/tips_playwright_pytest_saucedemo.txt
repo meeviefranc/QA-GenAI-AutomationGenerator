@@ -1,0 +1,65 @@
+Richer tips for Playwright TS, Pytest, and Saucedemo selectors.
+
+[tip:playwright:selectors]
+Playwright TS best practices:
+- Prefer getByRole, getByLabel, getByPlaceholder, getByText; fall back to [data-test] attributes.
+- Avoid brittle CSS (nth-child); use accessible roles/names.
+- Use expect(...) assertions (toBeVisible, toHaveText, toHaveURL) instead of fixed waits.
+- Use test.step to clarify phases; avoid page.waitForTimeout.
+- For performance_glitch_user, increase expect timeouts or pass options to toHaveURL/locator actions.
+
+[tip:pytest:structure]
+Pytest + Playwright (sync_api) best practices:
+- Use sync_playwright and close browser/context/page in finally blocks.
+- Prefer deterministic assertions; avoid sleep.
+- Create fresh browser contexts per test to isolate state.
+- Use pytest.mark.parametrize to cover multiple users and edge cases.
+
+[tip:saucedemo:selectors-map]
+Saucedemo selectors map:
+Login:
+- Username: #user-name | [data-test="username"] | getByPlaceholder("Username")
+- Password: #password | [data-test="password"] | getByPlaceholder("Password")
+- Login button: #login-button | [data-test="login-button"]
+
+Inventory (Products):
+- Page title: [data-test="title"] (NOTE: this is a <span>, NOT a heading — do NOT use getByRole('heading'))
+- Inventory list: .inventory_list
+- Item name: .inventory_item_name
+- Item price: .inventory_item_price
+- Sort dropdown: select[data-test="product_sort_container"]
+- Cart link: .shopping_cart_link
+- Cart badge: .shopping_cart_badge
+
+Product Details (PDP):
+- Title: .inventory_details_name
+- Price: .inventory_details_price
+- Add/Remove: [data-test^="add-to-cart"], [data-test^="remove"]
+
+Cart:
+- Items: .cart_item
+- Item name: .inventory_item_name
+- Remove: [data-test^="remove"]
+- Continue shopping: [data-test="continue-shopping"]
+- Checkout: [data-test="checkout"]
+
+Checkout:
+- First Name: [data-test="firstName"]
+- Last Name: [data-test="lastName"]
+- Postal Code: [data-test="postalCode"]
+- Continue: [data-test="continue"]
+- Cancel: [data-test="cancel"]
+- Finish: [data-test="finish"]
+- Complete header: .complete-header
+
+[tip:verification:products-sorting]
+Verification guidance for sorting on Products page:
+- Use locator.allTextContents() to collect item names/prices.
+- Convert price strings to numbers for comparison.
+- Verify A->Z, Z->A, Low->High, High->Low by comparing to a sorted copy of the collected arrays.
+
+[tip:cart:state-and-badge]
+Cart state verification:
+- After adding items, expect the cart badge to equal the count.
+- Removing items should decrement the badge and update .cart_item count.
+- For empty cart, badge disappears and .cart_item count is 0.

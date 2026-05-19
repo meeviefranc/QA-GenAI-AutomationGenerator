@@ -1,0 +1,48 @@
+Playwright TS: Checkout flow including form validation, review, finish, and cancel.
+
+import { test, expect } from '@playwright/test';
+
+async function login(page) {
+  await page.goto('https://www.saucedemo.com/');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+}
+
+test('Checkout form, review, finish, and cancel', async ({ page }) => {
+  await login(page);
+  await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+  await page.getByRole('link', { name: /cart/i }).click();
+  await page.getByRole('button', { name: 'Checkout' }).click();
+
+  // Verify form and validation
+  await expect(page).toHaveURL(/checkout-step-one.html/);
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('[data-test="error"]')).toBeVisible();
+
+  await page.getByPlaceholder('First Name').fill('Jane');
+  await page.getByPlaceholder('Last Name').fill('Doe');
+  await page.getByPlaceholder('Zip/Postal Code').fill('12345');
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  // Review page
+  await expect(page).toHaveURL(/checkout-step-two.html/);
+  await expect(page.getByRole('button', { name: 'Finish' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible();
+
+  // Cancel back to cart
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page).toHaveURL(/cart.html/);
+
+  // Re-enter and finish
+  await page.getByRole('button', { name: 'Checkout' }).click();
+  await page.getByPlaceholder('First Name').fill('Jane');
+  await page.getByPlaceholder('Last Name').fill('Doe');
+  await page.getByPlaceholder('Zip/Postal Code').fill('12345');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page).toHaveURL(/checkout-complete.html/);
+  await expect(page.getByText('Thank you for your order!')).toBeVisible();
+});

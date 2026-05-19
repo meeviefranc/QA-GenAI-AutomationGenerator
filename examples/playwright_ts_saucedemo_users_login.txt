@@ -1,0 +1,33 @@
+Playwright TS: parameterized logins for multiple SauceDemo users.
+
+import { test, expect } from '@playwright/test';
+
+const users = [
+  { name: 'standard_user', password: 'secret_sauce', shouldLogin: true },
+  { name: 'locked_out_user', password: 'secret_sauce', shouldLogin: false },
+  { name: 'problem_user', password: 'secret_sauce', shouldLogin: true },
+  { name: 'performance_glitch_user', password: 'secret_sauce', shouldLogin: true },
+];
+
+for (const user of users) {
+  test(`login flow for ${user.name}`, async ({ page }) => {
+    await page.goto('https://www.saucedemo.com/');
+    await page.getByPlaceholder('Username').fill(user.name);
+    await page.getByPlaceholder('Password').fill(user.password);
+    const start = Date.now();
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    if (user.shouldLogin) {
+      await expect(page).toHaveURL(/inventory.html/);
+      await expect(page.getByRole('heading', { name: 'Products' })).toBeVisible();
+      if (user.name === 'performance_glitch_user') {
+        // Expect some delay but still successful navigation
+        const elapsed = Date.now() - start;
+        expect(elapsed).toBeGreaterThan(0);
+      }
+    } else {
+      await expect(page.locator('[data-test="error"]')).toBeVisible();
+      await expect(page).toHaveURL(/saucedemo.com/);
+    }
+  });
+}

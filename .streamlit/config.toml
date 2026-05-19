@@ -1,0 +1,7 @@
+[server]
+# Disable module-path inspection by the file watcher.
+# The default "auto" mode causes Streamlit to walk all loaded module paths —
+# including transformers vision sub-modules that require torchvision (not
+# installed). Setting this to "none" silences those ModuleNotFoundError logs.
+# To re-enable hot-reload, change this to "watchdog" or "auto".
+fileWatcherType = "none"

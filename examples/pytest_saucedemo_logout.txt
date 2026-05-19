@@ -1,0 +1,26 @@
+Pytest + Playwright (pytest-playwright page fixture): logout via hamburger menu, parametrized per user.
+
+import pytest
+from playwright.sync_api import Page, expect
+
+PASSWORD = "secret_sauce"
+
+
+@pytest.mark.parametrize("username", [
+    "standard_user",
+    "problem_user",
+    "performance_glitch_user",
+])
+def test_logout(page: Page, username: str):
+    page.goto('https://www.saucedemo.com/')
+    page.get_by_placeholder('Username').fill(username)
+    page.get_by_placeholder('Password').fill(PASSWORD)
+    page.get_by_role('button', name='Login').click()
+    assert 'inventory.html' in page.url
+
+    # Open hamburger menu and logout
+    page.locator('#react-burger-menu-btn').click()
+    page.locator('#logout_sidebar_link').click()
+
+    # Verify redirected back to login page
+    expect(page.get_by_placeholder('Username')).to_be_visible()

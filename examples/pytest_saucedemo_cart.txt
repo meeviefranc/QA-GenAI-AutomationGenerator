@@ -1,0 +1,31 @@
+Pytest + Playwright (pytest-playwright page fixture): Cart page verification with and without items.
+
+from playwright.sync_api import Page, expect
+
+
+def test_cart_page_behaviors(page: Page):
+    page.goto('https://www.saucedemo.com/')
+    page.get_by_placeholder('Username').fill('standard_user')
+    page.get_by_placeholder('Password').fill('secret_sauce')
+    page.get_by_role('button', name='Login').click()
+    assert 'inventory.html' in page.url
+
+    # Empty cart
+    page.locator('a.shopping_cart_link').click()
+    assert 'cart.html' in page.url
+    expect(page.locator('.cart_item')).to_have_count(0)
+    page.get_by_role('button', name='Continue Shopping').click()
+    assert 'inventory.html' in page.url
+
+    # Add items and open cart
+    page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click()
+    page.locator('[data-test="add-to-cart-sauce-labs-bike-light"]').click()
+    page.locator('a.shopping_cart_link').click()
+    expect(page.locator('.cart_item')).to_have_count(2)
+
+    # Remove one
+    page.locator('[data-test="remove-sauce-labs-backpack"]').click()
+    expect(page.locator('.cart_item')).to_have_count(1)
+
+    # Checkout button present
+    expect(page.get_by_role('button', name='Checkout')).to_be_visible()

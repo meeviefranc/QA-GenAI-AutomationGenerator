@@ -1,0 +1,45 @@
+Pytest + Playwright (pytest-playwright page fixture): checkout flow including validation, review, finish, and cancel.
+
+from playwright.sync_api import Page, expect
+
+
+def test_checkout_flow(page: Page):
+    page.goto('https://www.saucedemo.com/')
+    page.get_by_placeholder('Username').fill('standard_user')
+    page.get_by_placeholder('Password').fill('secret_sauce')
+    page.get_by_role('button', name='Login').click()
+    assert 'inventory.html' in page.url
+
+    # Add to cart & go to checkout
+    page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click()
+    page.locator('a.shopping_cart_link').click()
+    page.get_by_role('button', name='Checkout').click()
+
+    # Step one validation — empty form
+    assert 'checkout-step-one.html' in page.url
+    page.get_by_role('button', name='Continue').click()
+    expect(page.locator('[data-test="error"]')).to_be_visible()
+
+    page.get_by_placeholder('First Name').fill('Jane')
+    page.get_by_placeholder('Last Name').fill('Doe')
+    page.get_by_placeholder('Zip/Postal Code').fill('12345')
+    page.get_by_role('button', name='Continue').click()
+
+    # Review
+    assert 'checkout-step-two.html' in page.url
+    expect(page.get_by_role('button', name='Finish')).to_be_visible()
+    expect(page.get_by_role('button', name='Cancel')).to_be_visible()
+
+    # Cancel back to cart
+    page.get_by_role('button', name='Cancel').click()
+    assert 'cart.html' in page.url
+
+    # Finish order
+    page.get_by_role('button', name='Checkout').click()
+    page.get_by_placeholder('First Name').fill('Jane')
+    page.get_by_placeholder('Last Name').fill('Doe')
+    page.get_by_placeholder('Zip/Postal Code').fill('12345')
+    page.get_by_role('button', name='Continue').click()
+    page.get_by_role('button', name='Finish').click()
+    assert 'checkout-complete.html' in page.url
+    expect(page.get_by_text('Thank you for your order!')).to_be_visible()

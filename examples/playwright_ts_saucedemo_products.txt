@@ -1,0 +1,36 @@
+Playwright TS: interactions on Products page (inventory).
+
+import { test, expect } from '@playwright/test';
+
+test('Products page: verify, sort, add/remove, view cart', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+
+  await expect(page).toHaveURL(/inventory.html/);
+  await expect(page.locator('[data-test="title"]')).toHaveText('Products');
+
+  // Open a product details page
+  await page.getByText('Sauce Labs Backpack').click();
+  await expect(page.locator('.inventory_details_name')).toHaveText('Sauce Labs Backpack');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Back to products' }).click();
+
+  // Sort by name and price
+  const sort = page.locator('[data-test="product_sort_container"]');
+  await sort.selectOption('az');
+  await sort.selectOption('za');
+  await sort.selectOption('lohi');
+  await sort.selectOption('hilo');
+
+  // Add to cart from grid
+  await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+  await page.locator('[data-test="add-to-cart-sauce-labs-bike-light"]').click();
+
+  // View cart
+  await page.getByRole('link', { name: /cart/i }).click();
+  await expect(page).toHaveURL(/cart.html/);
+  await expect(page.locator('.cart_item')).toHaveCount(2);
+});

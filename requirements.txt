@@ -1,0 +1,21 @@
+streamlit>=1.35.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+anthropic>=0.28.0
+# LangChain — RAG pipeline and provider abstraction
+langchain>=1.0.0
+langchain-core>=1.4.0
+langchain-community>=0.4.0
+langchain-text-splitters>=0.3.0
+langchain-ollama>=1.0.0
+langchain-anthropic>=1.0.0
+
+# Semantic retrieval — local embeddings (via Ollama) and vector index
+faiss-cpu>=1.8.0
+
+# Voyage AI embeddings — cloud RAG mode
+# Note: install with --ignore-requires-python on Python 3.14+
+langchain-voyageai>=0.3.3
+
+# Retry logic for transient API errors at query time
+tenacity>=8.2.0

@@ -1,0 +1,35 @@
+Playwright TS: logout via hamburger menu for all users except locked_out_user.
+
+import { test, expect } from '@playwright/test';
+
+const USERS = [
+  'standard_user',
+  'problem_user',
+  'performance_glitch_user',
+];
+const PASSWORD = 'secret_sauce';
+
+async function login(page, username: string, password: string) {
+  await page.goto('https://www.saucedemo.com/');
+  await page.getByPlaceholder('Username').fill(username);
+  await page.getByPlaceholder('Password').fill(password);
+  await page.getByRole('button', { name: 'Login' }).click();
+}
+
+for (const user of USERS) {
+  test(`logout flow for ${user}`, async ({ page }) => {
+    await login(page, user, PASSWORD);
+    // Ensure we are on products page
+    await expect(page).toHaveURL(/inventory.html/);
+
+    // Open hamburger menu then click Logout
+    // IDs on saucedemo: #react-burger-menu-btn and #logout_sidebar_link
+    await page.locator('#react-burger-menu-btn').click();
+    await page.locator('#logout_sidebar_link').click();
+
+    // Verify we are back on login page
+    await expect(page).toHaveURL(/saucedemo\.com\/?$/);
+    await expect(page.getByPlaceholder('Username')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
+  });
+}

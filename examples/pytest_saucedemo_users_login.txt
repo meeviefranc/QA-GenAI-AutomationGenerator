@@ -1,0 +1,23 @@
+Pytest + Playwright (pytest-playwright page fixture): login tests for all SauceDemo users, parametrized.
+
+import pytest
+from playwright.sync_api import Page, expect
+
+PASSWORD = "secret_sauce"
+
+
+@pytest.mark.parametrize("username,should_succeed", [
+    ("standard_user", True),
+    ("locked_out_user", False),
+    ("problem_user", True),
+    ("performance_glitch_user", True),
+])
+def test_login(page: Page, username: str, should_succeed: bool):
+    page.goto('https://www.saucedemo.com/')
+    page.get_by_placeholder('Username').fill(username)
+    page.get_by_placeholder('Password').fill(PASSWORD)
+    page.get_by_role('button', name='Login').click()
+    if should_succeed:
+        assert 'inventory.html' in page.url
+    else:
+        expect(page.locator('[data-test="error"]')).to_be_visible()

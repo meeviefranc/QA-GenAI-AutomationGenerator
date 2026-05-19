@@ -1,0 +1,30 @@
+Playwright TS: Cart page behaviors with items present and empty.
+
+import { test, expect } from '@playwright/test';
+
+test('Cart page verify list, remove, continue shopping, checkout', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+
+  // Ensure empty cart path
+  await page.getByRole('link', { name: /cart/i }).click();
+  await expect(page).toHaveURL(/cart.html/);
+  await expect(page.locator('.cart_item')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Continue Shopping' }).click();
+  await expect(page).toHaveURL(/inventory.html/);
+
+  // Add items and go to cart
+  await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+  await page.locator('[data-test="add-to-cart-sauce-labs-bike-light"]').click();
+  await page.getByRole('link', { name: /cart/i }).click();
+  await expect(page.locator('.cart_item')).toHaveCount(2);
+
+  // Remove one item
+  await page.locator('[data-test="remove-sauce-labs-backpack"]').click();
+  await expect(page.locator('.cart_item')).toHaveCount(1);
+
+  // Checkout button exists
+  await expect(page.getByRole('button', { name: 'Checkout' })).toBeVisible();
+});

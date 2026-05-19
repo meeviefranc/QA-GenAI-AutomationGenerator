@@ -1,0 +1,32 @@
+Pytest + Playwright (pytest-playwright page fixture): Products page interactions.
+
+from playwright.sync_api import Page, expect
+
+
+def test_products_page_flow(page: Page):
+    page.goto('https://www.saucedemo.com/')
+    page.get_by_placeholder('Username').fill('standard_user')
+    page.get_by_placeholder('Password').fill('secret_sauce')
+    page.get_by_role('button', name='Login').click()
+    assert 'inventory.html' in page.url
+    expect(page.locator('[data-test="title"]')).to_have_text('Products')
+
+    # Navigate to product details and back
+    page.get_by_text('Sauce Labs Backpack').click()
+    expect(page.locator('.inventory_details_name')).to_have_text('Sauce Labs Backpack')
+    page.get_by_role('button', name='Add to cart').click()
+    page.get_by_role('button', name='Remove').click()
+    page.get_by_role('button', name='Back to products').click()
+
+    # Sort options
+    page.select_option('[data-test="product_sort_container"]', 'az')
+    page.select_option('[data-test="product_sort_container"]', 'za')
+    page.select_option('[data-test="product_sort_container"]', 'lohi')
+    page.select_option('[data-test="product_sort_container"]', 'hilo')
+
+    # Add a couple of items to cart
+    page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click()
+    page.locator('[data-test="add-to-cart-sauce-labs-bike-light"]').click()
+    page.locator('a.shopping_cart_link').click()
+    assert 'cart.html' in page.url
+    expect(page.locator('.cart_item')).to_have_count(2)
